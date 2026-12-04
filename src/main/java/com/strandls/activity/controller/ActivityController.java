@@ -17,6 +17,7 @@ import com.strandls.activity.pojo.SpeciesActivityLogging;
 import com.strandls.activity.pojo.TaxonomyActivityLogging;
 import com.strandls.activity.pojo.UserGroupActivityLogging;
 import com.strandls.activity.service.ActivityService;
+import com.strandls.activity.util.BulkLoggingThread;
 import com.strandls.authentication_utility.filter.ValidateUser;
 import com.strandls.authentication_utility.util.AuthUtil;
 
@@ -414,4 +415,30 @@ public class ActivityController {
 			return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
 		}
 	}
+
+	@POST
+	@Path(ApiConstants.LOG + ApiConstants.TAXONOMY + ApiConstants.BULK)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+
+	@ValidateUser
+
+	@ApiOperation(value = "log Taxonomy activities", notes = "Return the activity logged", response = Activity.class)
+	@ApiResponses(value = { @ApiResponse(code = 400, message = "unable to log the activity", response = String.class) })
+
+	public Response logBulkTaxonomyActivities(@Context HttpServletRequest request,
+			@ApiParam(name = "loggingData") String taxonIds) {
+		try {
+			CommonProfile profile = AuthUtil.getProfileFromRequest(request);
+			Long userId = Long.parseLong(profile.getId());
+			BulkLoggingThread bulkLoggingThread = new BulkLoggingThread(request, userId, taxonIds);
+
+			Thread thread = new Thread(bulkLoggingThread);
+			thread.start();
+			return Response.status(Status.OK).build();
+		} catch (Exception e) {
+			return Response.status(Status.BAD_REQUEST).entity(e.getMessage()).build();
+		}
+	}
+
 }

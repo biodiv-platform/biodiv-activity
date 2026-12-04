@@ -199,7 +199,7 @@ public class ActivityServiceImpl implements ActivityService {
 			Arrays.asList("Added common name", "Updated common name", "Transferred common name"));
 
 	List<String> taxonomyTaxDefActivityList = new ArrayList<String>(
-			Arrays.asList("Taxon name updated", "Taxon created", "Taxon position updated", "Taxon status updated", "Taxon hierarchy edited", "Taxon rank updated"));
+			Arrays.asList("Taxon name updated", "Taxon created", "Taxon position updated", "Taxon status updated", "Taxon hierarchy edited", "Taxon rank updated", "Taxon updated"));
 
 	List<String> taxonomySynonymActivityList = new ArrayList<String>(Arrays.asList("Added synonym", "Updated synonym", "Transferred synonynm"));
 

@@ -36,4 +36,6 @@ public class ApiConstants {
 	public static final String ODK = "/odk";
 	public static final String CROPCERT = "/cropcert";
 	public static final String PAGE = "/page";
+	public static final String BULK = "/bulk";
+
 }
