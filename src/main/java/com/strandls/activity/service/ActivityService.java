@@ -39,6 +39,15 @@ public interface ActivityService {
 
 	public Activity logSpeciesActivities(HttpServletRequest request, Long userId, SpeciesActivityLogging loggingData);
 
+	/**
+	 * Logs many species activities in one transaction, without notification mails.
+	 * Entries whose activity type isn't a known species type are skipped, as in
+	 * the single call.
+	 *
+	 * @return how many were saved
+	 */
+	public Integer logSpeciesActivitiesBulk(Long userId, List<SpeciesActivityLogging> loggingData);
+
 	public Activity logTaxonomyActivities(HttpServletRequest request, Long userId, TaxonomyActivityLogging loggingData);
 
 	/**

@@ -249,6 +249,34 @@ public class ActivityController {
 	}
 
 	@POST
+	@Path(ApiConstants.LOG + ApiConstants.SPECIES + ApiConstants.BULK)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@ValidateUser
+	@Operation(summary = "Log many species activities at once", description = "Saves up to "
+			+ ApiConstants.BULK_LIMIT
+			+ " species activities in one transaction, without notification mails. Entries with an unknown activity type are skipped. Returns how many were saved.", requestBody = @RequestBody(content = @Content(array = @ArraySchema(schema = @Schema(implementation = SpeciesActivityLogging.class)))), responses = {
+					@ApiResponse(responseCode = "200", description = "Number of activities saved", content = @Content(schema = @Schema(implementation = Integer.class))),
+					@ApiResponse(responseCode = "400", description = "Empty list, too many entries, or unable to log", content = @Content(schema = @Schema(implementation = String.class))) })
+	public Response logSpeciesActivitiesBulk(@Context HttpServletRequest request,
+			@Parameter(description = "Species activities to log", required = true) List<SpeciesActivityLogging> loggingData) {
+		try {
+			if (loggingData == null || loggingData.isEmpty()) {
+				return Response.status(Response.Status.BAD_REQUEST).entity("No activities to log").build();
+			}
+			if (loggingData.size() > ApiConstants.BULK_LIMIT) {
+				return Response.status(Response.Status.BAD_REQUEST)
+						.entity("At most " + ApiConstants.BULK_LIMIT + " activities per request").build();
+			}
+			CommonProfile profile = AuthUtil.getProfileFromRequest(request);
+			Long userId = Long.parseLong(profile.getId());
+			Integer saved = service.logSpeciesActivitiesBulk(userId, loggingData);
+			return Response.status(Response.Status.OK).entity(saved).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
+		}
+	}
+
+	@POST
 	@Path(ApiConstants.LOG + ApiConstants.TAXONOMY)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@ValidateUser
