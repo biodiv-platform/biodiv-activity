@@ -947,38 +947,7 @@ public class ActivityServiceImpl implements ActivityService {
 			TaxonomyActivityLogging loggingData) {
 
 		try {
-			Activity activity = null;
-
-			if (taxonomyNullActivityList.contains(loggingData.getActivityType())) {
-				activity = new Activity(null, loggingData.getActivityDescription(), null, null,
-						loggingData.getActivityType(), userId, new Date(), new Date(), loggingData.getRootObjectId(),
-						ActivityEnums.TAXONOMYDEFINITION.getValue(), loggingData.getSubRootObjectId(),
-						ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
-
-			} else if (taxonomyTaxDefActivityList.contains(loggingData.getActivityType())) {
-				activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
-						ActivityEnums.TAXONOMYDEFINITION.getValue(), loggingData.getActivityType(), userId, new Date(),
-						new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
-						loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
-
-			} else if (taxonomyCommonNameActivityList.contains(loggingData.getActivityType())) {
-				activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
-						ActivityEnums.COMMONNAMES.getValue(), loggingData.getActivityType(), userId, new Date(),
-						new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
-						loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
-
-			} else if (taxonomySynonymActivityList.contains(loggingData.getActivityType())) {
-				activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
-						ActivityEnums.SYNONYMS.getValue(), loggingData.getActivityType(), userId, new Date(),
-						new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
-						loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
-
-			} else if (taxonomyCommentActivityList.contains(loggingData.getActivityType())) {
-				activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
-						ActivityEnums.COMMENTS.getValue(), loggingData.getActivityType(), userId, new Date(),
-						new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
-						loggingData.getSubRootObjectId(), ActivityEnums.COMMENTS.getValue(), true);
-			}
+			Activity activity = buildTaxonomyActivity(userId, loggingData);
 			if (activity != null)
 				activity = activityDao.save(activity);
 
@@ -990,6 +959,65 @@ public class ActivityServiceImpl implements ActivityService {
 		}
 
 		return null;
+	}
+
+	@Override
+	public Integer logTaxonomyActivitiesBulk(Long userId, List<TaxonomyActivityLogging> loggingData) {
+		List<Activity> activities = new ArrayList<>();
+		int skipped = 0;
+		for (TaxonomyActivityLogging data : loggingData) {
+			Activity activity = data == null ? null : buildTaxonomyActivity(userId, data);
+			if (activity != null) {
+				activities.add(activity);
+			} else {
+				skipped++;
+			}
+		}
+		if (skipped > 0) {
+			logger.warn("Bulk taxonomy activity by user {}: skipped {} of {} entries with an unknown activity type",
+					userId, skipped, loggingData.size());
+		}
+		return activityDao.saveAll(activities);
+	}
+
+	/**
+	 * The activity row for a taxonomy activity, or null when its type isn't one of
+	 * the taxonomy activity types (then nothing is saved).
+	 */
+	private Activity buildTaxonomyActivity(Long userId, TaxonomyActivityLogging loggingData) {
+		Activity activity = null;
+
+		if (taxonomyNullActivityList.contains(loggingData.getActivityType())) {
+			activity = new Activity(null, loggingData.getActivityDescription(), null, null,
+					loggingData.getActivityType(), userId, new Date(), new Date(), loggingData.getRootObjectId(),
+					ActivityEnums.TAXONOMYDEFINITION.getValue(), loggingData.getSubRootObjectId(),
+					ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
+
+		} else if (taxonomyTaxDefActivityList.contains(loggingData.getActivityType())) {
+			activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
+					ActivityEnums.TAXONOMYDEFINITION.getValue(), loggingData.getActivityType(), userId, new Date(),
+					new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
+					loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
+
+		} else if (taxonomyCommonNameActivityList.contains(loggingData.getActivityType())) {
+			activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
+					ActivityEnums.COMMONNAMES.getValue(), loggingData.getActivityType(), userId, new Date(),
+					new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
+					loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
+
+		} else if (taxonomySynonymActivityList.contains(loggingData.getActivityType())) {
+			activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
+					ActivityEnums.SYNONYMS.getValue(), loggingData.getActivityType(), userId, new Date(),
+					new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
+					loggingData.getSubRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(), true);
+
+		} else if (taxonomyCommentActivityList.contains(loggingData.getActivityType())) {
+			activity = new Activity(null, loggingData.getActivityDescription(), loggingData.getActivityId(),
+					ActivityEnums.COMMENTS.getValue(), loggingData.getActivityType(), userId, new Date(),
+					new Date(), loggingData.getRootObjectId(), ActivityEnums.TAXONOMYDEFINITION.getValue(),
+					loggingData.getSubRootObjectId(), ActivityEnums.COMMENTS.getValue(), true);
+		}
+		return activity;
 	}
 
 	@Override

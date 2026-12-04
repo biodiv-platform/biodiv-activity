@@ -1,5 +1,7 @@
 package com.strandls.activity.controller;
 
+import java.util.List;
+
 import org.pac4j.core.profile.CommonProfile;
 
 import com.strandls.activity.ApiConstants;
@@ -22,6 +24,7 @@ import com.strandls.authentication_utility.util.AuthUtil;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -259,6 +262,34 @@ public class ActivityController {
 			Long userId = Long.parseLong(profile.getId());
 			Activity result = service.logTaxonomyActivities(request, userId, loggingData);
 			return Response.status(Response.Status.OK).entity(result).build();
+		} catch (Exception e) {
+			return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
+		}
+	}
+
+	@POST
+	@Path(ApiConstants.LOG + ApiConstants.TAXONOMY + ApiConstants.BULK)
+	@Consumes(MediaType.APPLICATION_JSON)
+	@ValidateUser
+	@Operation(summary = "Log many taxonomy activities at once", description = "Saves up to "
+			+ ApiConstants.BULK_LIMIT
+			+ " taxonomy activities in one transaction. Entries with an unknown activity type are skipped. Returns how many were saved.", requestBody = @RequestBody(content = @Content(array = @ArraySchema(schema = @Schema(implementation = TaxonomyActivityLogging.class)))), responses = {
+					@ApiResponse(responseCode = "200", description = "Number of activities saved", content = @Content(schema = @Schema(implementation = Integer.class))),
+					@ApiResponse(responseCode = "400", description = "Empty list, too many entries, or unable to log", content = @Content(schema = @Schema(implementation = String.class))) })
+	public Response logTaxonomyActivitiesBulk(@Context HttpServletRequest request,
+			@Parameter(description = "Taxonomy activities to log", required = true) List<TaxonomyActivityLogging> loggingData) {
+		try {
+			if (loggingData == null || loggingData.isEmpty()) {
+				return Response.status(Response.Status.BAD_REQUEST).entity("No activities to log").build();
+			}
+			if (loggingData.size() > ApiConstants.BULK_LIMIT) {
+				return Response.status(Response.Status.BAD_REQUEST)
+						.entity("At most " + ApiConstants.BULK_LIMIT + " activities per request").build();
+			}
+			CommonProfile profile = AuthUtil.getProfileFromRequest(request);
+			Long userId = Long.parseLong(profile.getId());
+			Integer saved = service.logTaxonomyActivitiesBulk(userId, loggingData);
+			return Response.status(Response.Status.OK).entity(saved).build();
 		} catch (Exception e) {
 			return Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build();
 		}

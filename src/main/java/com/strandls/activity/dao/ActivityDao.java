@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,12 +22,48 @@ public class ActivityDao extends AbstractDAO<Activity, Long> {
 
 	private final Logger logger = LoggerFactory.getLogger(ActivityDao.class);
 
+	private static final int JDBC_BATCH_SIZE = 50;
+
 	/**
 	 * @param sessionFactory
 	 */
 	@Inject
 	protected ActivityDao(SessionFactory sessionFactory) {
 		super(sessionFactory);
+	}
+
+	/**
+	 * Saves all the activities in one transaction, with JDBC batching. Either all
+	 * are saved or none.
+	 *
+	 * @return how many were saved
+	 */
+	public int saveAll(List<Activity> activities) {
+		if (activities == null || activities.isEmpty()) {
+			return 0;
+		}
+		try (Session session = sessionFactory.openSession()) {
+			session.setJdbcBatchSize(JDBC_BATCH_SIZE);
+			Transaction tx = null;
+			try {
+				tx = session.beginTransaction();
+				int i = 0;
+				for (Activity activity : activities) {
+					session.save(activity);
+					if (++i % JDBC_BATCH_SIZE == 0) {
+						// send this batch and keep the session small
+						session.flush();
+						session.clear();
+					}
+				}
+				tx.commit();
+			} catch (Exception e) {
+				if (tx != null)
+					tx.rollback();
+				throw e;
+			}
+		}
+		return activities.size();
 	}
 
 	@Override
