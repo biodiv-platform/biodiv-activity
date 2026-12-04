@@ -40,6 +40,5 @@ public class ApiConstants {
 
 	/** Most activities one bulk logging request may carry. */
 	public static final int BULK_LIMIT = 1000;
-	public static final String BULK = "/bulk";
 
 }
