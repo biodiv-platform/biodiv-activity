@@ -252,8 +252,7 @@ public class ActivityController {
 	@Path(ApiConstants.LOG + ApiConstants.SPECIES + ApiConstants.BULK)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@ValidateUser
-	@Operation(summary = "Log many species activities at once", description = "Saves up to "
-			+ ApiConstants.BULK_LIMIT
+	@Operation(summary = "Log many species activities at once", description = "Saves up to " + ApiConstants.BULK_LIMIT
 			+ " species activities in one transaction, without notification mails. Entries with an unknown activity type are skipped. Returns how many were saved.", requestBody = @RequestBody(content = @Content(array = @ArraySchema(schema = @Schema(implementation = SpeciesActivityLogging.class)))), responses = {
 					@ApiResponse(responseCode = "200", description = "Number of activities saved", content = @Content(schema = @Schema(implementation = Integer.class))),
 					@ApiResponse(responseCode = "400", description = "Empty list, too many entries, or unable to log", content = @Content(schema = @Schema(implementation = String.class))) })
@@ -299,8 +298,7 @@ public class ActivityController {
 	@Path(ApiConstants.LOG + ApiConstants.TAXONOMY + ApiConstants.BULK)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@ValidateUser
-	@Operation(summary = "Log many taxonomy activities at once", description = "Saves up to "
-			+ ApiConstants.BULK_LIMIT
+	@Operation(summary = "Log many taxonomy activities at once", description = "Saves up to " + ApiConstants.BULK_LIMIT
 			+ " taxonomy activities in one transaction. Entries with an unknown activity type are skipped. Returns how many were saved.", requestBody = @RequestBody(content = @Content(array = @ArraySchema(schema = @Schema(implementation = TaxonomyActivityLogging.class)))), responses = {
 					@ApiResponse(responseCode = "200", description = "Number of activities saved", content = @Content(schema = @Schema(implementation = Integer.class))),
 					@ApiResponse(responseCode = "400", description = "Empty list, too many entries, or unable to log", content = @Content(schema = @Schema(implementation = String.class))) })

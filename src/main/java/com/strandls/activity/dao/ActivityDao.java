@@ -51,7 +51,6 @@ public class ActivityDao extends AbstractDAO<Activity, Long> {
 				for (Activity activity : activities) {
 					session.save(activity);
 					if (++i % JDBC_BATCH_SIZE == 0) {
-						// send this batch and keep the session small
 						session.flush();
 						session.clear();
 					}

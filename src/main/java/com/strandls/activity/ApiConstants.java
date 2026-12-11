@@ -38,7 +38,6 @@ public class ApiConstants {
 	public static final String PAGE = "/page";
 	public static final String BULK = "/bulk";
 
-	/** Most activities one bulk logging request may carry. */
 	public static final int BULK_LIMIT = 1000;
 
 }
