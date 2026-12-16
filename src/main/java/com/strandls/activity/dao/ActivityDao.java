@@ -49,7 +49,7 @@ public class ActivityDao extends AbstractDAO<Activity, Long> {
 				tx = session.beginTransaction();
 				int i = 0;
 				for (Activity activity : activities) {
-					session.save(activity);
+					session.persist(activity);
 					if (++i % JDBC_BATCH_SIZE == 0) {
 						session.flush();
 						session.clear();
@@ -57,7 +57,7 @@ public class ActivityDao extends AbstractDAO<Activity, Long> {
 				}
 				tx.commit();
 			} catch (Exception e) {
-				if (tx != null)
+				if (tx != null && tx.isActive())
 					tx.rollback();
 				throw e;
 			}

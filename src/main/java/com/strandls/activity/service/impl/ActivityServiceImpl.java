@@ -881,7 +881,7 @@ public class ActivityServiceImpl implements ActivityService {
 		int skipped = 0;
 		for (SpeciesActivityLogging data : loggingData) {
 			Activity activity = null;
-			if (data != null) {
+			if (data != null && data.getActivityType() != null && data.getRootObjectId() != null) {
 				Boolean isUsergroupFeatured = checkUserGroupFeatured(data.getActivityType(),
 						data.getActivityDescription());
 				activity = buildSpeciesActivity(userId, data, isUsergroupFeatured);
@@ -893,7 +893,8 @@ public class ActivityServiceImpl implements ActivityService {
 			}
 		}
 		if (skipped > 0) {
-			logger.warn("Bulk species activity by user {}: skipped {} of {} entries with an unknown activity type",
+			logger.warn(
+					"Bulk species activity by user {}: skipped {} of {} entries with no root object id or an unknown activity type",
 					userId, skipped, loggingData.size());
 		}
 		return activityDao.saveAll(activities);
@@ -1003,7 +1004,10 @@ public class ActivityServiceImpl implements ActivityService {
 		List<Activity> activities = new ArrayList<>();
 		int skipped = 0;
 		for (TaxonomyActivityLogging data : loggingData) {
-			Activity activity = data == null ? null : buildTaxonomyActivity(userId, data);
+			Activity activity = null;
+			if (data != null && data.getRootObjectId() != null) {
+				activity = buildTaxonomyActivity(userId, data);
+			}
 			if (activity != null) {
 				activities.add(activity);
 			} else {
@@ -1011,7 +1015,8 @@ public class ActivityServiceImpl implements ActivityService {
 			}
 		}
 		if (skipped > 0) {
-			logger.warn("Bulk taxonomy activity by user {}: skipped {} of {} entries with an unknown activity type",
+			logger.warn(
+					"Bulk taxonomy activity by user {}: skipped {} of {} entries with no root object id or an unknown activity type",
 					userId, skipped, loggingData.size());
 		}
 		return activityDao.saveAll(activities);
