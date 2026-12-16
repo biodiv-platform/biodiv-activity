@@ -1,6 +1,8 @@
 /** */
 package com.strandls.activity.service;
 
+import java.util.List;
+
 import com.strandls.activity.pojo.Activity;
 import com.strandls.activity.pojo.ActivityLoggingData;
 import com.strandls.activity.pojo.ActivityResult;
@@ -37,7 +39,11 @@ public interface ActivityService {
 
 	public Activity logSpeciesActivities(HttpServletRequest request, Long userId, SpeciesActivityLogging loggingData);
 
+	public Integer logSpeciesActivitiesBulk(Long userId, List<SpeciesActivityLogging> loggingData);
+
 	public Activity logTaxonomyActivities(HttpServletRequest request, Long userId, TaxonomyActivityLogging loggingData);
+
+	public Integer logTaxonomyActivitiesBulk(Long userId, List<TaxonomyActivityLogging> loggingData);
 
 	public Activity logPageActivities(HttpServletRequest request, Long userId, PageAcitvityLogging loggingData);
 
